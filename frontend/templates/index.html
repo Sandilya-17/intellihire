@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>IntelliHire — AI Resume Screening Platform</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="navbar">
+  <div class="nav-brand">
+    <span class="brand-icon">⚡</span>
+    <span class="brand-name">IntelliHire</span>
+    <span class="brand-tag">AI-Powered</span>
+  </div>
+  <div class="nav-links">
+    <a href="/" class="active">Home</a>
+    <a href="/dashboard">Dashboard</a>
+    <a href="#upload">Upload</a>
+    <a href="#about">About</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-badge">🤖 Powered by ML + NLP</div>
+    <h1>Screen Resumes.<br/><span class="gradient-text">Intelligently.</span></h1>
+    <p class="hero-sub">IntelliHire uses machine learning and NLP to parse resumes, match them to job descriptions, and rank candidates — in seconds. Built for enterprise-scale hiring workflows.</p>
+    <div class="hero-cta">
+      <a href="#upload" class="btn-primary">Get Started →</a>
+      <a href="/dashboard" class="btn-secondary">View Dashboard</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><span class="stat-num">85%+</span><span class="stat-label">Match Accuracy</span></div>
+      <div class="stat"><span class="stat-num">50+</span><span class="stat-label">Concurrent Users</span></div>
+      <div class="stat"><span class="stat-num">6</span><span class="stat-label">Skill Categories</span></div>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="card-float">
+      <div class="mini-card match">
+        <span>🟢 Strong Match</span>
+        <strong>91.4%</strong>
+      </div>
+      <div class="mini-card skills">
+        <span>Skills Matched</span>
+        <strong>12 / 14</strong>
+      </div>
+      <div class="mini-card gap">
+        <span>Gap Analysis</span>
+        <strong>2 Missing</strong>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how-it-works" id="about">
+  <h2>How It Works</h2>
+  <div class="steps">
+    <div class="step">
+      <div class="step-icon">📄</div>
+      <h3>1. Upload Resumes</h3>
+      <p>Upload PDF or DOCX resumes. Our parser extracts skills, CGPA, experience, and contact info automatically.</p>
+    </div>
+    <div class="step">
+      <div class="step-icon">📋</div>
+      <h3>2. Add Job Description</h3>
+      <p>Paste the job description. The system identifies required skills and experience using NLP.</p>
+    </div>
+    <div class="step">
+      <div class="step-icon">🤖</div>
+      <h3>3. AI Screening</h3>
+      <p>TF-IDF cosine similarity + skill overlap scoring + Logistic Regression ranks all candidates.</p>
+    </div>
+    <div class="step">
+      <div class="step-icon">📊</div>
+      <h3>4. Get Rankings</h3>
+      <p>View ranked candidates with match scores, skill gap analysis, and shortlist recommendations.</p>
+    </div>
+  </div>
+</section>
+
+<!-- UPLOAD SECTION -->
+<section class="upload-section" id="upload">
+  <div class="upload-container">
+
+    <!-- Job Description Panel -->
+    <div class="panel">
+      <h2>📋 Job Description</h2>
+      <input type="text" id="jobTitle" placeholder="Job Title (e.g., Software Engineer)" class="input-field"/>
+      <textarea id="jobDesc" placeholder="Paste the full job description here..." class="textarea-field" rows="8"></textarea>
+      <div class="input-row">
+        <input type="number" id="minCgpa" placeholder="Min CGPA (e.g., 7.0)" class="input-field half" step="0.1" min="0" max="10"/>
+        <input type="number" id="minExp" placeholder="Min Experience (yrs)" class="input-field half" step="0.5" min="0"/>
+      </div>
+      <button onclick="createJob()" class="btn-primary full">Save Job Description</button>
+      <div id="jobStatus" class="status-msg"></div>
+    </div>
+
+    <!-- Resume Upload Panel -->
+    <div class="panel">
+      <h2>📄 Upload Resumes</h2>
+      <input type="text" id="candidateName" placeholder="Candidate Name" class="input-field"/>
+      <div class="drop-zone" id="dropZone" onclick="document.getElementById('resumeFile').click()">
+        <div class="drop-icon">⬆️</div>
+        <p>Click or drag & drop resume here</p>
+        <small>PDF, DOCX, TXT — up to 5MB</small>
+        <input type="file" id="resumeFile" accept=".pdf,.docx,.txt" style="display:none" onchange="handleFileSelect(event)"/>
+      </div>
+      <div id="filePreview" class="file-preview"></div>
+      <button onclick="uploadResume()" class="btn-primary full" id="uploadBtn" disabled>Upload Resume</button>
+      <div id="uploadStatus" class="status-msg"></div>
+
+      <!-- Uploaded list -->
+      <div id="uploadedList" class="uploaded-list"></div>
+    </div>
+
+  </div>
+
+  <!-- Match Button -->
+  <div class="match-section" id="matchSection" style="display:none">
+    <button onclick="batchMatch()" class="btn-match">
+      🚀 Screen All Candidates Against This Job
+    </button>
+    <div id="matchStatus" class="status-msg center"></div>
+  </div>
+</section>
+
+<!-- RESULTS SECTION -->
+<section id="resultsSection" style="display:none" class="results-section">
+  <h2>📊 Screening Results</h2>
+  <div class="results-summary" id="resultsSummary"></div>
+  <div class="results-grid" id="resultsGrid"></div>
+</section>
+
+<footer class="footer">
+  <p>IntelliHire — Built by <strong>P. V. Sai Sandilya</strong> | KL University 2027 | AI for Visual Intelligence</p>
+  <p><a href="https://github.com/Sandi179/intellihire" target="_blank">github.com/Sandi179/intellihire</a></p>
+</footer>
+
+<script src="/static/js/main.js"></script>
+</body>
+</html>

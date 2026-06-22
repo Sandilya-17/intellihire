@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>IntelliHire — Dashboard</title>
+  <link rel="stylesheet" href="/static/css/style.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+</head>
+<body>
+<nav class="navbar">
+  <div class="nav-brand">
+    <span class="brand-icon">⚡</span>
+    <span class="brand-name">IntelliHire</span>
+    <span class="brand-tag">AI-Powered</span>
+  </div>
+  <div class="nav-links">
+    <a href="/">Home</a>
+    <a href="/dashboard" class="active">Dashboard</a>
+  </div>
+</nav>
+
+<div class="dashboard-container">
+  <h1 class="dash-title">Analytics Dashboard</h1>
+
+  <div class="metrics-row" id="metricsRow">
+    <div class="metric-card"><span class="metric-num" id="totalResumes">—</span><span class="metric-label">Resumes Uploaded</span></div>
+    <div class="metric-card"><span class="metric-num" id="totalJobs">—</span><span class="metric-label">Job Descriptions</span></div>
+    <div class="metric-card"><span class="metric-num" id="totalScreened">—</span><span class="metric-label">Candidates Screened</span></div>
+    <div class="metric-card"><span class="metric-num" id="shortlistRate">—</span><span class="metric-label">Shortlist Rate</span></div>
+  </div>
+
+  <div class="dash-panels">
+    <div class="dash-panel">
+      <h3>Recent Screening Results</h3>
+      <div id="recentResults"></div>
+    </div>
+    <div class="dash-panel">
+      <h3>Top Candidates</h3>
+      <div id="topCandidates"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+async function loadDashboard() {
+  const [resumes, jobs, results] = await Promise.all([
+    fetch('/api/resume/list').then(r => r.json()),
+    fetch('/api/job/list').then(r => r.json()),
+    fetch('/api/match/results').then(r => r.json())
+  ]);
+
+  document.getElementById('totalResumes').textContent = resumes.total || 0;
+  document.getElementById('totalJobs').textContent = jobs.total || 0;
+
+  const res = results.results || [];
+  document.getElementById('totalScreened').textContent = res.length;
+
+  const shortlisted = res.filter(r => r.recommended).length;
+  const rate = res.length ? Math.round(shortlisted / res.length * 100) + '%' : '—';
+  document.getElementById('shortlistRate').textContent = rate;
+
+  // Recent results
+  const recentDiv = document.getElementById('recentResults');
+  if (!res.length) {
+    recentDiv.innerHTML = '<p class="empty-msg">No screening results yet. Go to Home to screen candidates.</p>';
+  } else {
+    recentDiv.innerHTML = res.slice(0, 10).map(r => `
+      <div class="result-row">
+        <div class="result-info">
+          <strong>${r.candidate_name}</strong>
+          <span class="result-job">${r.job_title}</span>
+        </div>
+        <div class="result-score-wrap">
+          <span class="score-badge ${r.shortlist_score >= 75 ? 'green' : r.shortlist_score >= 50 ? 'yellow' : 'red'}">
+            ${r.shortlist_score}%
+          </span>
+          <span class="tier-label">${r.tier}</span>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // Top candidates
+  const top = [...res].sort((a, b) => b.shortlist_score - a.shortlist_score).slice(0, 5);
+  const topDiv = document.getElementById('topCandidates');
+  if (!top.length) {
+    topDiv.innerHTML = '<p class="empty-msg">No data yet.</p>';
+  } else {
+    topDiv.innerHTML = top.map((r, i) => `
+      <div class="top-candidate">
+        <span class="rank-badge">#${i + 1}</span>
+        <div class="cand-info">
+          <strong>${r.candidate_name}</strong>
+          <small>${r.matched_count} skills matched · ${r.shortlist_score}% score</small>
+        </div>
+        <span class="score-badge ${r.shortlist_score >= 75 ? 'green' : 'yellow'}">${r.tier.split(' ')[0]}</span>
+      </div>
+    `).join('');
+  }
+}
+
+loadDashboard();
+setInterval(loadDashboard, 10000);
+</script>
+</body>
+</html>
